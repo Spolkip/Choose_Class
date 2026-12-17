@@ -35,7 +35,7 @@ public class Items {
         ItemStack Archer_bow = new ItemStack(BOW);
         ItemMeta archer_meta = Archer_bow.getItemMeta();
         archer_meta.displayName(Component.text("§2Archer's §8bow"));
-        archer_meta.addEnchant(Enchantment.ARROW_INFINITE, 1, true);
+        archer_meta.addEnchant(Enchantment.INFINITY, 1, true);
         ArrayList<Component> archer_lore = new ArrayList<Component>();
         archer_lore.add(Component.text("This will be the beginning!", TextColor.color(128,128,128)));
         archer_meta.lore(archer_lore);

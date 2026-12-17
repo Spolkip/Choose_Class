@@ -1,61 +1,49 @@
 package me.Spolkip;
 
-
-import me.Spolkip.Commands.class_command;
-import me.Spolkip.Commands.races_command;
-import me.Spolkip.Commands.reload_command;
-import me.Spolkip.Custom_Items.*;
-import me.Spolkip.events.GUICancel;
-import me.Spolkip.events.GUIClickEvent;
-import me.Spolkip.events.leave_join;
-import org.bukkit.Bukkit;
-import org.bukkit.NamespacedKey;
-import org.bukkit.event.Listener;
-import org.bukkit.plugin.java.JavaPlugin;
-
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.logging.Logger;
-
+import java.util.Objects;
+import me.Spolkip.Commands.ReloadCommand;
+import me.Spolkip.Commands.SelectionCommand;
+import me.Spolkip.Custom_Items.CustomItemHandler;
+import me.Spolkip.Custom_Items.FireOfInvisibility;
+import me.Spolkip.Custom_Items.Magic_wand;
+import me.Spolkip.Custom_Items.Mutipleshot_bow;
+import me.Spolkip.Custom_Items.Stun_Sword;
+import me.Spolkip.Custom_Items.custom_items;
+import me.Spolkip.events.GUIClickEvent;
+import me.Spolkip.events.JoinListener;
+import me.Spolkip.services.ClassItemManager;
+import org.bukkit.NamespacedKey;
+import org.bukkit.command.CommandExecutor;
+import org.bukkit.plugin.java.JavaPlugin;
 
 public final class classes extends JavaPlugin {
-
     public static NamespacedKey rpgItemKey;
     public static Map<String, custom_items> custom_items_map;
 
-
-
     @Override
     public void onEnable() {
-
+        saveDefaultConfig();
         rpgItemKey = new NamespacedKey(this, "rpgItem");
         custom_items_map = new HashMap<>();
+        for (custom_items item : new custom_items[] {
+                new FireOfInvisibility(), new Stun_Sword(), new Mutipleshot_bow(), new Magic_wand()
+        }) {
+            custom_items_map.put(item.getId(), item);
+        }
 
-        Logger logging = Bukkit.getLogger();
-
-        // Plugin startup logic
-        logging.info("============================");
-        logging.info("Choose_Class is now enabled");
-        logging.info("============================");
-
-
-        getCommand("class").setExecutor(new class_command());
-        getCommand("race").setExecutor(new races_command());
-        getCommand("choosereload").setExecutor(new reload_command());
-        getServer().getPluginManager().registerEvents(new GUIClickEvent(), this);
-        getServer().getPluginManager().registerEvents(new leave_join(), this);
-        getServer().getPluginManager().registerEvents(new GUICancel(), this);
-        registerListeners(new CustomItemHandler());
-        registerItems(new FireOfInvisibility(), new Stun_Sword(), new Mutipleshot_bow(), new Magic_wand());
-
-
-
+        registerCommand("class", new SelectionCommand(this, SelectionCommand.MenuType.CLASS));
+        registerCommand("race", new SelectionCommand(this, SelectionCommand.MenuType.RACE));
+        registerCommand("choosereload", new ReloadCommand(this));
+        var events = getServer().getPluginManager();
+        events.registerEvents(new GUIClickEvent(this, new ClassItemManager(this)), this);
+        events.registerEvents(new JoinListener(), this);
+        events.registerEvents(new CustomItemHandler(), this);
     }
-    private void registerItems(custom_items... Custom_Items) {
-        Arrays.asList(Custom_Items).forEach(ci -> custom_items_map.put(ci.getId(), ci));
-    }
-    private void registerListeners(Listener... listeners) {
-        Arrays.asList(listeners).forEach(l -> Bukkit.getPluginManager().registerEvents(l, this));
+
+    private void registerCommand(String command, CommandExecutor executor) {
+        Objects.requireNonNull(getCommand(command), "Missing command in plugin.yml: " + command)
+                .setExecutor(executor);
     }
 }

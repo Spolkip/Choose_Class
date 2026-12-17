@@ -85,7 +85,7 @@ public class PreviewInventories {
         Items i = new Items();
 
 
-        ItemStack EnchantingTable = new ItemStack(ENCHANTING_TABLE);
+        ItemStack wand = classes.custom_items_map.get("Magic_wand").getItem();
         ItemStack Leather_Boots = new ItemStack(LEATHER_BOOTS);
         ItemStack Leather_Leggings = new ItemStack(LEATHER_LEGGINGS);
         ItemStack Leather_Chestplate = new ItemStack(LEATHER_CHESTPLATE);
@@ -96,7 +96,7 @@ public class PreviewInventories {
         ItemStack BackPage = i.BackPage_Rogue();
 
         ItemStack[] wizard_items = {
-                Leather_Boots, Leather_Leggings, Leather_Chestplate, Leather_Helmet, EnchantingTable, em, em, em, em,
+                Leather_Boots, Leather_Leggings, Leather_Chestplate, Leather_Helmet, wand, em, em, em, em,
                 em, em, em, em, em, em, em, em, em,
                 BackPage, em, em, em, MainPage, em, em, em, next,
         };

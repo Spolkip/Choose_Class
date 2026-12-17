@@ -1,0 +1,4 @@
+# Seconds between opening each selection menu. Operators bypass these delays.
+cooldowns:
+  class-seconds: 10
+  race-seconds: 10

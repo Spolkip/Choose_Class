@@ -1,48 +1,48 @@
 package me.Spolkip.Custom_Items;
 
 import me.Spolkip.classes;
-import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.hanging.HangingBreakEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 
-import static me.Spolkip.classes.rpgItemKey;
-
-public class CustomItemHandler implements Listener {
-
-    @EventHandler (priority = EventPriority.MONITOR)
+public final class CustomItemHandler implements Listener {
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onPlayerInteract(PlayerInteractEvent event) {
-    Player p = event.getPlayer();
-    ItemStack heldItem = p.getInventory().getItemInMainHand();
+        Action action = event.getAction();
+        boolean airClick = action == Action.LEFT_CLICK_AIR || action == Action.RIGHT_CLICK_AIR;
+        if (event.getHand() != EquipmentSlot.HAND || (event.isCancelled() && !airClick)) {
+            return;
+        }
 
-    if (event.getAction().equals(Action.RIGHT_CLICK_BLOCK) || event.getAction().equals(Action.RIGHT_CLICK_AIR) && isCustomItem(heldItem)) {
-        custom_items customItem = classes.custom_items_map.get(getCustomItemId(heldItem));;
-        customItem.handleRightClick(p, heldItem, event);
+        ItemStack item = event.getItem();
+        ItemMeta meta = item == null ? null : item.getItemMeta();
+        if (meta == null) {
+            return;
+        }
+        String id = meta.getPersistentDataContainer().get(classes.rpgItemKey, PersistentDataType.STRING);
+        custom_items customItem = classes.custom_items_map.get(id);
+        if (customItem == null) {
+            return;
+        }
+
+        switch (action) {
+            case RIGHT_CLICK_BLOCK, RIGHT_CLICK_AIR -> customItem.handleRightClick(event.getPlayer(), item, event);
+            case LEFT_CLICK_BLOCK, LEFT_CLICK_AIR -> customItem.handleLeftClick(event.getPlayer(), item, event);
+            default -> { }
+        }
     }
-    if (event.getAction().equals(Action.LEFT_CLICK_BLOCK) || event.getAction().equals(Action.LEFT_CLICK_AIR) && isCustomItem(heldItem)) {
-        custom_items customItem = classes.custom_items_map.get(getCustomItemId(heldItem));;
-        customItem.handleLeftClick(p, heldItem, event);
-    }
-}
-    @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
-    public void CancelEvent(HangingBreakEvent event) {
+
+    @EventHandler(ignoreCancelled = true)
+    public void onHangingBreak(HangingBreakEvent event) {
         if (event.getCause() == HangingBreakEvent.RemoveCause.EXPLOSION) {
             event.setCancelled(true);
         }
     }
-
-
-    private  boolean isCustomItem(ItemStack itemstack){
-        return (itemstack.hasItemMeta() && itemstack.getItemMeta().getPersistentDataContainer().has(rpgItemKey));
-    }
-
-    private String getCustomItemId(ItemStack itemstack) {
-        return itemstack.getItemMeta().getPersistentDataContainer().get(rpgItemKey, PersistentDataType.STRING);
-    }
-
 }

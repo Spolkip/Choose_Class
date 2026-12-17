@@ -1,133 +1,101 @@
 package me.Spolkip.events;
 
-
-
-
-import me.Spolkip.Items.Items;
-import me.Spolkip.Inventories.PreviewInventories;
-import me.Spolkip.classes;
+import me.Spolkip.Inventories.SelectionMenu;
+import me.Spolkip.models.PlayerClass;
+import me.Spolkip.models.PlayerRace;
+import me.Spolkip.services.ClassItemManager;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.TextColor;
-import org.bukkit.Bukkit;
-import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
-import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.event.inventory.InventoryType;
-import org.bukkit.inventory.Inventory;
+import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.java.JavaPlugin;
 
+public final class GUIClickEvent implements Listener {
+    private static final NamespacedKey RACE_KEY = new NamespacedKey("discover", "race");
+    private final JavaPlugin plugin;
+    private final ClassItemManager classItems;
 
-import static org.bukkit.Bukkit.getPlayer;
-import static org.bukkit.Material.*;
+    public GUIClickEvent(JavaPlugin plugin, ClassItemManager classItems) {
+        this.plugin = plugin;
+        this.classItems = classItems;
+    }
 
-
-
-public class GUIClickEvent implements Listener {
-
-
-
-    @EventHandler
-    public void onGUIClick(InventoryClickEvent e) {
-
-        String view = e.getView().getOriginalTitle();
-        Player p = (Player) e.getWhoClicked();
-        PersistentDataContainer item = e.getCurrentItem().getItemMeta().getPersistentDataContainer();
-        Inventory war_inv = Bukkit.createInventory(null, InventoryType.CHEST, Component.text("Warrior's inventory"));
-        Inventory arch_inv = Bukkit.createInventory(null, InventoryType.CHEST, Component.text("Archer's inventory"));
-        Inventory wiz_inv = Bukkit.createInventory(null, InventoryType.CHEST, Component.text("Wizard's inventory"));
-        Inventory rog_inv = Bukkit.createInventory(null, InventoryType.CHEST, Component.text("Rogue's inventory"));
-        ItemStack fireofinvisibility = classes.custom_items_map.get("FireOfInvisibility").getItem();
-        ItemStack regensword = classes.custom_items_map.get("Stun_Sword").getItem();
-        ItemStack Multple_bow = classes.custom_items_map.get("Mutipleshot_bow").getItem();
-        ItemStack Magic_wand = classes.custom_items_map.get("Magic_wand").getItem();
-
-
-
-
-        if (view.equals("Choose your class")) {
-            e.setCancelled(true);
-            p.getPersistentDataContainer().set(new NamespacedKey("discover", "class"), PersistentDataType.STRING, item.get(new NamespacedKey("discover", "class"), PersistentDataType.STRING));
-            Items i = new Items();
-
-            switch (e.getCurrentItem().getType()) {
-                case DIAMOND_SWORD:
-                    if (e.getClick() == ClickType.LEFT) {
-                            p.closeInventory();
-                            ItemStack[] items = {new ItemStack(regensword)};
-                            p.getInventory().setContents(items);
-                            p.sendMessage(Component.text("You are now a §4Warrior", TextColor.color(255, 255, 0)));
-                    }else if (e.getClick() == ClickType.RIGHT) {
-                        war_inv.setContents(PreviewInventories.WarriorItems()[0]);
-                        p.openInventory(war_inv);
-                    } else {
-                        e.setCancelled(true);
-                    }
-                    break;
-                case BOW:
-                    if (e.getClick() == ClickType.LEFT) {
-                        p.closeInventory();
-                        ItemStack[] items_two = {new ItemStack(Multple_bow)};
-                        p.getInventory().setContents(items_two);
-                        p.sendMessage(Component.text("You are now an §2Archer", TextColor.color(255, 255, 0)));
-                    } else if (e.getClick() == ClickType.RIGHT) {
-                        arch_inv.setContents(PreviewInventories.ArcherItems()[0]);
-                        p.openInventory(arch_inv);
-                    } else {
-                        e.setCancelled(true);
-                    }
-                    break;
-                case ENDER_PEARL:
-                    if (e.getClick() == ClickType.LEFT) {
-                        p.closeInventory();
-                        ItemStack[] items_three = {new ItemStack(fireofinvisibility)};
-                        p.getInventory().setContents(items_three);
-                        p.sendMessage(Component.text("You are now a §5Rogue", TextColor.color(255, 255, 0)));
-                    } else if (e.getClick() == ClickType.RIGHT) {
-                        rog_inv.setContents(PreviewInventories.RogueItems()[0]);
-                        p.openInventory(rog_inv);
-                    } else {
-                        e.setCancelled(true);
-                    }
-                    break;
-                case ENCHANTING_TABLE:
-                    if (e.getClick() == ClickType.LEFT) {
-                        p.closeInventory();
-                        ItemStack[] items_four = {Magic_wand};
-                        p.getInventory().setContents(items_four);
-                        p.sendMessage(Component.text("You are now a §9Wizard", TextColor.color(255, 255, 0)));
-                    } else if (e.getClick() == ClickType.RIGHT) {
-                        wiz_inv.setContents(PreviewInventories.WizardItems()[0]);
-                        p.openInventory(wiz_inv);
-                    } else {
-                        e.setCancelled(true);
-                    }
-                    break;
-                case BARRIER:
-                    if (e.getClick() == ClickType.LEFT) {
-                        p.closeInventory();
-                        p.sendMessage(Component.text("You didnt choose any class", TextColor.color(255, 255, 0)));
-                        p.closeInventory();
-                    } else {
-                        e.setCancelled(true);
-                    }
-                    break;
-                case ORANGE_STAINED_GLASS_PANE:
-                    if (e.getClick() == ClickType.DOUBLE_CLICK) {
-                        p.sendMessage(Component.text("Stop trying to break the glass", TextColor.color(255, 255, 0 )));
-                    }
-                    else {
-                        e.setCancelled(true);
-                    }
-            }
-
+    @EventHandler(ignoreCancelled = true)
+    public void onClick(InventoryClickEvent event) {
+        if (!(event.getView().getTopInventory().getHolder() instanceof SelectionMenu menu)) {
+            return;
         }
 
+        event.setCancelled(true);
+        ItemStack item = event.getCurrentItem();
+        int slot = event.getRawSlot();
+        ClickType click = event.getClick();
+        if (!(event.getWhoClicked() instanceof Player player)
+                || slot < 0 || slot >= menu.getInventory().getSize()
+                || item == null || item.getType().isAir()
+                || (click != ClickType.LEFT && click != ClickType.RIGHT)) {
+            return;
+        }
+
+        plugin.getServer().getScheduler().runTask(plugin, () -> {
+            if (player.isOnline() && player.getOpenInventory().getTopInventory().getHolder() == menu) {
+                handleClick(player, menu, slot, click);
+            }
+        });
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onDrag(InventoryDragEvent event) {
+        if (event.getView().getTopInventory().getHolder() instanceof SelectionMenu) {
+            event.setCancelled(true);
         }
     }
+
+    private void handleClick(Player player, SelectionMenu menu, int slot, ClickType click) {
+        if (slot == SelectionMenu.EXIT_SLOT && click == ClickType.LEFT) {
+            if (menu.kind() == SelectionMenu.Kind.PREVIEW) {
+                player.openInventory(SelectionMenu.classMenu().getInventory());
+            } else {
+                player.closeInventory();
+            }
+            return;
+        }
+
+        switch (menu.kind()) {
+            case CLASS -> {
+                PlayerClass choice = PlayerClass.atMenuSlot(slot);
+                if (choice == null) {
+                    return;
+                }
+                if (click == ClickType.RIGHT) {
+                    player.openInventory(SelectionMenu.preview(choice).getInventory());
+                } else if (classItems.select(player, choice)) {
+                    player.closeInventory();
+                    player.sendMessage(Component.text("Class selected: " + choice.displayName()));
+                } else {
+                    player.sendMessage(Component.text("Free a storage slot before choosing a class."));
+                }
+            }
+            case RACE -> {
+                PlayerRace choice = PlayerRace.atMenuSlot(slot);
+                if (choice != null && click == ClickType.LEFT) {
+                    player.getPersistentDataContainer().set(RACE_KEY, PersistentDataType.STRING, choice.id());
+                    player.closeInventory();
+                    player.sendMessage(Component.text("Race selected: " + choice.displayName()));
+                }
+            }
+            case PREVIEW -> {
+                if (click == ClickType.LEFT && (slot == SelectionMenu.BACK_SLOT || slot == SelectionMenu.NEXT_SLOT)) {
+                    int offset = slot == SelectionMenu.BACK_SLOT ? -1 : 1;
+                    player.openInventory(SelectionMenu.preview(menu.previewClass().adjacent(offset)).getInventory());
+                }
+            }
+        }
+    }
+}

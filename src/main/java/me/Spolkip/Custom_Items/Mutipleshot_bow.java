@@ -56,14 +56,14 @@ public class Mutipleshot_bow extends custom_items {
 
         if (!this.cooldown.containsKey(p.getUniqueId())) {
             this.cooldown.put(p.getUniqueId(), System.currentTimeMillis());
-            itemstack.addEnchantment(Enchantment.ARROW_INFINITE, 1);
-            itemstack.addEnchantment(Enchantment.ARROW_FIRE , 1);
+            itemstack.addEnchantment(Enchantment.INFINITY, 1);
+            itemstack.addEnchantment(Enchantment.FLAME , 1);
                 Bukkit.getServer().getScheduler().scheduleSyncDelayedTask(
                         Bukkit.getPluginManager().getPlugin("Choose_Class"),
                         () -> {
-                            if (itemstack.containsEnchantment(Enchantment.ARROW_INFINITE)) {
+                            if (itemstack.containsEnchantment(Enchantment.INFINITY)) {
                                 System.out.println("ARROW_INFINITE enchantment removed successfully!");
-                                itemstack.removeEnchantment(Enchantment.ARROW_INFINITE);
+                                itemstack.removeEnchantment(Enchantment.INFINITY);
                                 System.out.println("Enchantment removed successfully!");
                             } else {
                                 System.out.println("Enchantment not found. Item may have changed.");
@@ -83,23 +83,23 @@ public class Mutipleshot_bow extends custom_items {
             //10 secs
             if (timeElapsed >= time) {
                 this.cooldown.put(p.getUniqueId(), System.currentTimeMillis());
-                itemstack.addEnchantment(Enchantment.ARROW_INFINITE, 1);
-                itemstack.addEnchantment(Enchantment.ARROW_FIRE , 1);
+                itemstack.addEnchantment(Enchantment.INFINITY, 1);
+                itemstack.addEnchantment(Enchantment.FLAME , 1);
                 Bukkit.getServer().getScheduler().scheduleSyncDelayedTask(
                         Bukkit.getPluginManager().getPlugin("Choose_Class"),
                         () -> {
                             // Code to be executed after the delay
                             // Make sure to use Choose_Class.this.getServer() if needed
 
-                            if (itemstack.containsEnchantment(Enchantment.ARROW_INFINITE)) {
-                                itemstack.removeEnchantment(Enchantment.ARROW_INFINITE);
+                            if (itemstack.containsEnchantment(Enchantment.INFINITY)) {
+                                itemstack.removeEnchantment(Enchantment.INFINITY);
                                 System.out.println("ARROW_INFINITE enchantment removed successfully!");
                             } else {
                                 System.out.println("ARROW_INFINITE enchantment not found. Item may have changed.");
                             }
 
-                            if (itemstack.containsEnchantment(Enchantment.ARROW_FIRE)) {
-                                itemstack.removeEnchantment(Enchantment.ARROW_FIRE);
+                            if (itemstack.containsEnchantment(Enchantment.FLAME)) {
+                                itemstack.removeEnchantment(Enchantment.FLAME);
                                 System.out.println("ARROW_FIRE enchantment removed successfully!");
                             } else {
                                 System.out.println("ARROW_FIRE enchantment not found. Item may have changed.");
